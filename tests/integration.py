@@ -97,6 +97,11 @@ with tempfile.TemporaryDirectory(prefix="deliveryledger-test-") as directory:
     high = invoke("add", "=check", "--priority", "high")
     assert invoke('list').splitlines()[0].startswith(high)
 
+    # Priority filters are case-insensitive and exclude other priorities.
+    assert invoke("list", "--priority", "hIgH").splitlines()[0].startswith(high)
+    assert task not in invoke("list", "--priority", "high")
+    assert "Choose one" in invoke("list", "--priority", "urgent", code=2)
+
     # CSV escapes quotation marks
     exported = list(csv.DictReader(io.StringIO(invoke("export"))))
     assert exported[1]['note'] == 'Waiting for "review"'
@@ -163,4 +168,4 @@ with tempfile.TemporaryDirectory(prefix="deliveryledger-test-") as directory:
     path.write_text(f"{header}\n{first}\n{second}\n", encoding="utf-8")
     assert 'Ambiguous task ID' in invoke('show', '12345678', code=2)
 
-print("Passed 46 acceptance checks.")
+print("Passed 49 acceptance checks.")
