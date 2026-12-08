@@ -11,7 +11,7 @@ import kotlin.system.exitProcess
 
 private const val HELP = """DeliveryLedger
   add TITLE [--owner NAME] [--due YYYY-MM-DD] [--priority LOW|NORMAL|HIGH] [--note TEXT]
-  list [--status STATUS] [--owner NAME] [--search TEXT] [--overdue]
+  list [--status STATUS] [--owner NAME] [--search TEXT] [--priority PRIORITY] [--overdue]
   show ID
   move ID TODO|IN_PROGRESS|BLOCKED|DONE
   edit ID [--title TITLE] [--owner NAME] [--due DATE|none] [--priority PRIORITY] [--note TEXT]
@@ -56,10 +56,12 @@ internal fun run(
                 output.println(task.id)
             }
             "list" -> {
-                val options = options(arguments, setOf("status", "owner", "search"), setOf("overdue"))
+                val options = options(arguments, setOf("status", "owner", "search", "priority"), setOf("overdue"))
                 val status = options["status"]?.let { choice<Status>(it) }
+                val priority = options["priority"]?.let { choice<Priority>(it) }
                 store().read().filter { task ->
                     (status == null || task.status == status) &&
+                        (priority == null || task.priority == priority) &&
                         (options["owner"]?.let { task.owner.equals(it, ignoreCase = true) } ?: true) &&
                         (options["search"]?.let { task.title.contains(it, true) || task.note.contains(it, true) } ?: true) &&
                         ("overdue" !in options || task.overdue(today))
