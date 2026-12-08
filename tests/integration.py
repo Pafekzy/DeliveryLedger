@@ -97,6 +97,19 @@ with tempfile.TemporaryDirectory(prefix="deliveryledger-test-") as directory:
     high = invoke("add", "=check", "--priority", "high")
     assert invoke('list').splitlines()[0].startswith(high)
 
+    # Priority filters are case-insensitive and exclude other priorities.
+    assert invoke("list", "--priority", "hIgH").splitlines()[0].startswith(high)
+    assert task not in invoke("list", "--priority", "high")
+    assert "Choose one" in invoke("list", "--priority", "urgent", code=2)
+
+    # Deadline filters include the cutoff and exclude undated tasks.
+    deadline_rows = invoke("list", "--due-by", "2000-01-01")
+    assert task in deadline_rows and high not in deadline_rows
+    assert task not in invoke("list", "--due-by", "1999-12-31")
+    assert task in invoke("list", "--due-by", "2000-01-01", "--priority", "normal", "--owner", "Ada")
+    assert not invoke("list", "--due-by", "2000-01-01", "--priority", "high")
+    assert "valid ISO date" in invoke("list", "--due-by", "2025-02-29", code=2)
+
     # CSV escapes quotation marks
     exported = list(csv.DictReader(io.StringIO(invoke("export"))))
     assert exported[1]['note'] == 'Waiting for "review"'
@@ -163,4 +176,4 @@ with tempfile.TemporaryDirectory(prefix="deliveryledger-test-") as directory:
     path.write_text(f"{header}\n{first}\n{second}\n", encoding="utf-8")
     assert 'Ambiguous task ID' in invoke('show', '12345678', code=2)
 
-print("Passed 46 acceptance checks.")
+print("Passed 54 acceptance checks.")

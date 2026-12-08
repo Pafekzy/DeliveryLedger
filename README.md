@@ -30,6 +30,7 @@ Run `build/install/deliveryledger/bin/deliveryledger` on macOS or Linux and `bui
 ```text
 deliveryledger add "Confirm sprint scope" --owner Ada --due 2027-01-12 --priority high
 deliveryledger list --owner Ada --status TODO
+deliveryledger list --priority HIGH --due-by 2027-01-12
 deliveryledger move <id> IN_PROGRESS
 deliveryledger edit <id> --note "Waiting for stakeholder feedback"
 deliveryledger list --overdue
@@ -37,6 +38,8 @@ deliveryledger move <id> DONE
 deliveryledger summary
 deliveryledger export > tasks.csv
 ```
+
+Combine list filters to narrow results. `--due-by` includes tasks due on the specified date and skips tasks without a deadline.
 
 Use the full ID printed by `add` or a unique hexadecimal prefix of eight or more characters. Clear a deadline with `edit <id> --due none`. Deletion requires `remove <id> --confirm`.
 
